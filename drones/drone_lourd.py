@@ -10,4 +10,4 @@ class DroneLourd(Drone):
     def consommation_batterie(
         self,
     ):
-        return (10) + 0.05
+        self.batterie -= (10) + 0.05

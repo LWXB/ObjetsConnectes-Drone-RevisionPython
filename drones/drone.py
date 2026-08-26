@@ -21,7 +21,7 @@ class Drone(ABC):
         self, identifiant: str, latitude: float, longitude: float, poids_maximal: float
     ) -> None:
 
-        self.identifiant = identifiant + "_A" + Drone._compteur_drones
+        self.identifiant = identifiant + "_A" + str(Drone._compteur_drones) 
         Drone._compteur_drones += 1
 
         self.latitude: float = latitude
@@ -34,7 +34,7 @@ class Drone(ABC):
         self.livraison_actuelle: Livraison
 
     def SeDeplacer(self, longitude: float, latitude: float):
-        
+        return
 
 
     def PasserTick(self):
