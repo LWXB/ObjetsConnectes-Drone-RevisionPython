@@ -19,7 +19,7 @@ class Drone(ABC):
 
     def __init__(self, identifiant: str, poids_maximal: float) -> None:
 
-        self.identifiant = identifiant + "_" + str(Drone._compteur_drones)
+        self.identifiant = identifiant + str(f"-{Drone._compteur_drones:0>2}")
         Drone._compteur_drones += 1
 
         self.latitude: float = 0

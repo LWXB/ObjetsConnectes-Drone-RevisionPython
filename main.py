@@ -1,3 +1,4 @@
+from drones.drone_leger import DroneLeger
 from drones.drone_lourd import DroneLourd
 from drones.flotte import Flotte
 from drones.livraison import Livraison
@@ -7,12 +8,15 @@ if __name__ == "__main__":
     flotte: Flotte = Flotte(
         drones=[
             DroneLourd("Helvetica", 350),
-            DroneLourd("ComicSans", 450),
-            DroneLourd("Calibri", 300),
+            DroneLourd("Comic-Sans", 450),
+            DroneLourd("Roboto", 300),
+            DroneLeger("Calibri", 50),
+            DroneLeger("Times-New-Roman", 50),
+            DroneLeger("Arial", 50),
         ]
     )
     Livraison("Acier", 12.45, 102, 12)
-    print("test")
+
     while True:
         flotte.PasserTick()
         flotte.AfficherDrones()
