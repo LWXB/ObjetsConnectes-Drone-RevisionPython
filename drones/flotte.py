@@ -16,21 +16,23 @@ class Flotte:
             match drone.statut:
                 case StatutDrone.EN_LIVRAISON:
                     print(
-                        f"{drone.identifiant} [{drone.batterie}]: Livraison en cours... ({drone.CalculerPourcentLivraison()} complété)"
+                        f"{drone.identifiant} [{f'{drone.batterie:.0f}'}%]: Livraison en cours... ({f'{drone.CalculerPourcentLivraison():.0f}'}% du trajet)"
                     )
                 case StatutDrone.EN_VOL:
                     print(
-                        f"{drone.identifiant} [{drone.batterie}]: Livraison terminée, retour au bercail."
+                        f"{drone.identifiant} [{f'{drone.batterie:.0f}'}%]: Livraison terminée, retour au bercail. (à {f'{drone.longitude:.0f}'}:{f'{drone.latitude:.0f}'})"
                     )
                 case StatutDrone.EN_PANNE:
                     print(
-                        f"{drone.identifiant} [{drone.batterie}]: À cours de batterie, a besoin d'aide."
+                        f"{drone.identifiant} [{f'{drone.batterie:.0f}'}%]: À cours de batterie, a besoin d'aide."
                     )
                 case StatutDrone.EN_RECHARGE:
-                    print(f"{drone.identifiant} [{drone.batterie}]: Recharge en cours.")
+                    print(
+                        f"{drone.identifiant} [{f'{drone.batterie:.0f}'}%]: Recharge en cours."
+                    )
                 case StatutDrone.AU_SOL:
                     print(
-                        f"{drone.identifiant} [{drone.batterie}]: En attente de livraison."
+                        f"{drone.identifiant} [{f'{drone.batterie:.0f}'}%]: En attente de livraison."
                     )
 
     def PasserTick(self):

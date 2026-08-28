@@ -15,7 +15,8 @@ if __name__ == "__main__":
             DroneLeger("Arial", 50),
         ]
     )
-    Livraison("Acier", 12.45, 102, 12)
+    livraison1 = Livraison("Acier", 12.45, 102, 12)
+    flotte._drones[1].Livrer(livraison1)
 
     while True:
         flotte.PasserTick()

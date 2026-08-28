@@ -100,18 +100,9 @@ class Drone(ABC):
             abs(distance_totale_longitude), abs(distance_totale_latitude)
         )
 
-        distance_traversee_longitude = abs(
-            self.longitude - self.livraison_actuelle.destination_longitude
-        )
-        distance_traversee_latitude = abs(
-            self.latitude - self.livraison_actuelle.destination_latitude
-        )
+        distance_traversee: float = math.hypot(abs(self.longitude), abs(self.latitude))
 
-        distance_traversee: float = math.hypot(
-            abs(distance_traversee_longitude), abs(distance_traversee_latitude)
-        )
-
-        return distance_traversee / distance_totale
+        return 100 * distance_traversee / distance_totale
 
     @abstractmethod
     def consommation_batterie(self):
