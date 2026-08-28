@@ -16,7 +16,10 @@ if __name__ == "__main__":
         ]
     )
     livraison1 = Livraison("Acier", 12.45, 102, 12)
+    livraison2 = Livraison("Acier", 200, 120, 300)
+
     flotte._drones[1].Livrer(livraison1)
+    flotte._drones[0].Livrer(livraison2)
 
     while True:
         flotte.PasserTick()

@@ -78,16 +78,20 @@ class Drone(ABC):
                 self.consommation_batterie()
                 self.SeDeplacer(0, 0)
                 if self.longitude == 0 and self.latitude == 0:
-                    self.statut = StatutDrone.AU_SOL
+                    self.statut = StatutDrone.EN_RECHARGE
 
             case StatutDrone.EN_RECHARGE:
                 self.batterie += 15
                 self.batterie = min(self.batterie, 100)
+                if self.batterie >= 100:
+                    self.batterie = 100
+                    self.statut = StatutDrone.AU_SOL
             case StatutDrone.EN_PANNE:
                 print(self.identifiant + ": B" + random.randrange(1, 50) * "E" + "P")
             case StatutDrone.AU_SOL:
                 pass
         if self.batterie <= 0:
+            self.batterie = 0
             self.statut = StatutDrone.EN_PANNE
 
     def CalculerPourcentLivraison(self):

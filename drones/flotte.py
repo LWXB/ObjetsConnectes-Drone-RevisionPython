@@ -24,7 +24,7 @@ class Flotte:
                     )
                 case StatutDrone.EN_PANNE:
                     print(
-                        f"{drone.identifiant} [{f'{drone.batterie:.0f}'}%]: À cours de batterie, a besoin d'aide."
+                        f"{drone.identifiant} [{f'{drone.batterie:.0f}'}%]: À cours de batterie, a besoin d'aide. (à {f'{drone.longitude:.0f}'}:{f'{drone.latitude:.0f}'})"
                     )
                 case StatutDrone.EN_RECHARGE:
                     print(
