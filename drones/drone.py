@@ -17,96 +17,132 @@ class Drone(ABC):
     #   ==> Partagé par toutes les instances.
     _compteur_drones: int = 0
 
-    def __init__(self, identifiant: str, poids_maximal: float) -> None:
+    def __init__(self, identifiant: str, poids_maximal: float, vitesse: float) -> None:
 
         self.identifiant = identifiant + str(f"-{Drone._compteur_drones:0>2}")
         Drone._compteur_drones += 1
 
-        self.latitude: float = 0
-        self.longitude: float = 0
+        self._latitude: float = 0
+        self._longitude: float = 0
 
-        self.poids_maximal: float = poids_maximal
-        self.batterie: float = 100
+        self._poids_maximal: float = poids_maximal
+        self._batterie: float = 100
 
-        self.statut: StatutDrone = StatutDrone.AU_SOL
-        self.livraison_actuelle: Livraison = None
+        self._statut: StatutDrone = StatutDrone.AU_SOL
+        self._livraison_actuelle: Livraison = None
 
-        self.vitesse: float = 25.00
-        self.pourcent_completion: float = 0
+        self._vitesse: float = vitesse
 
-    def SeDeplacer(self, longitude: float, latitude: float):
+    @property
+    def latitude(self):
+        return self._latitude
 
-        distance_longitude = self.longitude - longitude
-        distance_latitude = self.latitude - latitude
+    @property
+    def longitude(self):
+        return self._longitude
+
+    @property
+    def poids_maximal(self):
+        return self._poids_maximal
+
+    @property
+    def batterie(self):
+        return self._batterie
+
+    @property
+    def statut(self):
+        return self._statut
+
+    @property
+    def livraison_actuelle(self):
+        return self._livraison_actuelle
+
+    def __str__(self):
+        if len(self.identifiant) <= 25:
+            return f"{self.identifiant.ljust(25, ' ')} [{f'{int(self._batterie / 10) * "|"}'.ljust(10, ' ')}]"
+        else:
+            return f"{self.identifiant.ljust(22, ' ')}... [{f'{int(self._batterie / 10) * "|"}'.ljust(10, ' ')}]"
+
+    def SeDeplacer(self, longitude: float, latitude: float) -> None:
+
+        distance_longitude = self._longitude - longitude
+        distance_latitude = self._latitude - latitude
 
         distance: float = math.hypot(abs(distance_longitude), abs(distance_latitude))
-        if distance <= self.vitesse:
-            self.latitude = latitude
-            self.longitude = longitude
+        if distance <= self._vitesse:
+            self._latitude = latitude
+            self._longitude = longitude
         else:
             angle = math.asin(distance_latitude / distance)
-            self.latitude -= self.vitesse * math.sin(angle)
+            self._latitude -= self._vitesse * math.sin(angle)
 
             if distance_longitude < 0:
-                self.longitude += self.vitesse * math.cos(angle)
+                self._longitude += self._vitesse * math.cos(angle)
             else:
-                self.longitude -= self.vitesse * math.cos(angle)
+                self._longitude -= self._vitesse * math.cos(angle)
 
-    def Livrer(self, livraison: Livraison):
-        self.livraison_actuelle = livraison
-        self.statut = StatutDrone.EN_LIVRAISON
+    def Livrer(self, livraison: Livraison) -> None:
+        self._livraison_actuelle = livraison
+        self._statut = StatutDrone.EN_LIVRAISON
 
-    def PasserTick(self):
-        match self.statut:
+    def PasserTick(self) -> None:
+        match self._statut:
             case StatutDrone.EN_LIVRAISON:
-                if self.livraison_actuelle != None:
+                if self._livraison_actuelle != None:
                     self.consommation_batterie()
                     self.SeDeplacer(
-                        self.livraison_actuelle.destination_longitude,
-                        self.livraison_actuelle.destination_latitude,
+                        self._livraison_actuelle.destination_longitude,
+                        self._livraison_actuelle.destination_latitude,
                     )
                     if (
-                        self.longitude == self.livraison_actuelle.destination_longitude
+                        self.longitude == self._livraison_actuelle.destination_longitude
                         and self.latitude
-                        == self.livraison_actuelle.destination_latitude
+                        == self._livraison_actuelle.destination_latitude
                     ):
-                        self.livraison_actuelle.statut = StatutLivraison.LIVREE
-                        self.statut = StatutDrone.EN_VOL
-                        print(self.livraison_actuelle.nom + ": livrée")
+                        self._livraison_actuelle.statut = StatutLivraison.LIVREE
+                        self._statut = StatutDrone.EN_VOL
+                        print(self._livraison_actuelle.nom + ": livrée")
 
             case StatutDrone.EN_VOL:
                 self.consommation_batterie()
                 self.SeDeplacer(0, 0)
                 if self.longitude == 0 and self.latitude == 0:
-                    self.statut = StatutDrone.EN_RECHARGE
+                    self._statut = StatutDrone.EN_RECHARGE
 
             case StatutDrone.EN_RECHARGE:
-                self.batterie += 15
-                self.batterie = min(self.batterie, 100)
-                if self.batterie >= 100:
-                    self.batterie = 100
-                    self.statut = StatutDrone.AU_SOL
+                self._batterie += 10
+                self._batterie = min(self.batterie, 100)
+                if self._batterie >= 100:
+                    self._batterie = 100
+                    self._statut = StatutDrone.AU_SOL
             case StatutDrone.EN_PANNE:
                 print(self.identifiant + ": B" + random.randrange(1, 50) * "E" + "P")
             case StatutDrone.AU_SOL:
                 pass
-        if self.batterie <= 0:
-            self.batterie = 0
-            self.statut = StatutDrone.EN_PANNE
+        if self._batterie <= 0:
+            self._batterie = 0
+            self._statut = StatutDrone.EN_PANNE
 
-    def CalculerPourcentLivraison(self):
-        distance_totale_longitude = abs(
-            0 - self.livraison_actuelle.destination_longitude
-        )
-        distance_totale_latitude = abs(0 - self.livraison_actuelle.destination_latitude)
+    def CalculerPourcentLivraison(self) -> float:
+        if self._livraison_actuelle != None:
+            distance_totale_longitude = abs(
+                0 - self._livraison_actuelle.destination_longitude
+            )
+            distance_totale_latitude = abs(
+                0 - self._livraison_actuelle.destination_latitude
+            )
 
-        distance_totale: float = math.hypot(
-            abs(distance_totale_longitude), abs(distance_totale_latitude)
-        )
+            distance_totale: float = math.hypot(
+                abs(distance_totale_longitude), abs(distance_totale_latitude)
+            )
 
-        distance_traversee: float = math.hypot(abs(self.longitude), abs(self.latitude))
+            distance_traversee: float = math.hypot(
+                abs(self.longitude), abs(self.latitude)
+            )
 
-        return 100 * distance_traversee / distance_totale
+            return 100 * distance_traversee / distance_totale
+        else:
+            return 100
 
     @abstractmethod
     def consommation_batterie(self):
