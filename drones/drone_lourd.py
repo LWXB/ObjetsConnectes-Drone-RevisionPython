@@ -1,13 +1,14 @@
-import math
-
 from .drone import Drone
 
 
 class DroneLourd(Drone):
-    def __init__(self, identifiant, latitude, longitude, poids_maximal):
-        super().__init__(identifiant, latitude, longitude, poids_maximal)
+    def __init__(self, identifiant, poids_maximal):
+        super().__init__(identifiant, poids_maximal)
 
     def consommation_batterie(
         self,
     ):
-        self.batterie -= (10) + 0.05
+        if self.livraison_actuelle != None:
+            self.batterie -= 0.05 * self.livraison_actuelle.poids_colis + 5
+        else:
+            self.batterie -= 5

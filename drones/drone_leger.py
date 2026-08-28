@@ -1,5 +1,3 @@
-import math
-
 from .drone import Drone
 
 
@@ -10,4 +8,4 @@ class DroneLeger(Drone):
     def consommation_batterie(
         self,
     ):
-        self.batterie -= 10
+        self.batterie -= 5
